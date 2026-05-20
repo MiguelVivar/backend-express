@@ -1,0 +1,42 @@
+name: CI/CD Pipeline
+
+on:
+  push:
+    branches: ["main"]
+  pull_request:
+    branches: ["main"]
+
+jobs:
+  build-and-test:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      
+      - name: Setup pnpm
+        uses: pnpm/action-setup@v3
+        with:
+          version: 10
+
+      - name: Install dependencies
+        run: pnpm install --frozen-lockfile
+
+      - name: Check Formatting & Linting (Biome & ESLint)
+        run: pnpm biome-check && pnpm lint
+
+      - name: Check TypeScript Types
+        run: pnpm typecheck
+
+      - name: Run Unit/E2E Tests
+        run: pnpm test
+        env: # Inyecta variables falsas solo para probar la ejecución de tests, no deben ser usadas en producción
+          JWT_SECRET_AUTH: secretodetesteo123
+          JWT_SECRET_REFRESH: secretodetesteo123
+          FRONTEND_URL: http://localhost:3000
+          CSRF_SECRET: secretodetesteo123

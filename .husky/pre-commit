@@ -1,0 +1,10 @@
+echo "Ejecutando Linters y Formateadores..."
+pnpm exec lint-staged
+
+echo "Verificando Tipos Estrictos de TypeScript..."
+pnpm typecheck
+
+echo "Ejecutando Pruebas Unitarias..."
+pnpm test
+
+echo "Pre-commit checks completados exitosamente."
